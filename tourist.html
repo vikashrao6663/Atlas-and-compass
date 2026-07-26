@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas & Compass — World Tourist Explorer</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="light">
+
+<div class="top-controls">
+  <select id="lang-select" aria-label="Language"></select>
+  <button id="theme-toggle" type="button" aria-label="Toggle dark mode">🌙</button>
+</div>
+
+<!-- ================= LOGIN SCREEN ================= -->
+<div id="login-screen">
+  <div class="passport">
+    <svg class="compass" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="46" stroke="#B8923B" stroke-width="2"/>
+      <circle cx="50" cy="50" r="3" fill="#B8923B"/>
+      <path d="M50 8 L58 50 L50 92 L42 50 Z" fill="#C1622D"/>
+      <path d="M8 50 L50 42 L92 50 L50 58 Z" fill="#F7F2E7" opacity="0.5"/>
+    </svg>
+    <h1 id="t-app-title">Atlas &amp; Compass</h1>
+    <span class="eyebrow" id="t-app-tagline">World Tourist Explorer</span>
+
+    <div class="login-error" id="login-error"></div>
+
+    <form id="login-form" autocomplete="off">
+      <div class="field">
+        <label for="login-name" id="t-name-label">Name</label>
+        <input id="login-name" type="text" placeholder="e.g. Asha Patel" required/>
+      </div>
+      <div class="field">
+        <label for="login-email" id="t-email-label">Email</label>
+        <input id="login-email" type="email" placeholder="you@example.com" required/>
+      </div>
+      <div class="field" id="password-field">
+        <label for="login-pass" id="t-pass-label">Password</label>
+        <input id="login-pass" type="password" placeholder="••••••••" required minlength="4"/>
+      </div>
+      <button type="submit" class="btn-stamp" id="t-login-btn">Enter</button>
+    </form>
+    <div class="switch-mode">
+      <span id="t-switch-text">New here?</span>
+      <button type="button" id="switch-mode-btn" id="t-switch-btn">Create an account</button>
+    </div>
+    <button type="button" class="guest-link" id="guest-btn">Continue as guest →</button>
+  </div>
+</div>
+
+<!-- ================= MAIN APP ================= -->
+<div id="app">
+  <header class="appbar">
+    <div class="brand">
+      <svg class="compass" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="46" stroke="#B8923B" stroke-width="3"/>
+        <circle cx="50" cy="50" r="3" fill="#B8923B"/>
+        <path d="M50 8 L58 50 L50 92 L42 50 Z" fill="#C1622D"/>
+        <path d="M8 50 L50 42 L92 50 L50 58 Z" fill="#F7F2E7" opacity="0.6"/>
+      </svg>
+      <div>
+        <h1 id="t-app-title2">Atlas &amp; Compass</h1>
+        <span class="eyebrow2" id="t-app-tagline2">World Tourist Explorer</span>
+      </div>
+    </div>
+    <div class="user-chip">
+      <span id="user-greeting"></span>
+      <button id="logout-btn" type="button" id="t-logout">Log out</button>
+    </div>
+  </header>
+
+  <div class="search-band">
+    <div class="search-wrap">
+      <span class="eyebrow" id="t-search-eyebrow">Type any place on Earth</span>
+      <div class="search-row">
+        <input id="place-input" type="text" placeholder="City, landmark, village, address…" autocomplete="off"/>
+        <button id="search-btn" type="button" id="t-search-btn">Explore</button>
+      </div>
+      <div class="suggestions" id="suggestions"></div>
+
+      <div class="filters-row">
+        <label class="mono" id="t-radius-label" for="radius-slider">Radius</label>
+        <input type="range" id="radius-slider" min="1" max="30" value="8"/>
+        <span class="mono" id="radius-val">8 km</span>
+
+        <select id="sort-select">
+          <option value="distance" id="t-sort-distance">Nearest first</option>
+          <option value="name" id="t-sort-name">A–Z</option>
+        </select>
+
+        <div class="chip-toggle" id="category-chips"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="active" data-tab="explore" id="t-tab-explore">Explore</button>
+    <button data-tab="favorites" id="t-tab-favorites">Favorites (<span id="fav-count">0</span>)</button>
+  </div>
+
+  <main>
+    <div id="explore-view">
+      <div class="layout">
+        <div id="map"></div>
+        <div class="results-col" id="results-col">
+          <div class="empty-state">
+            <svg class="compass" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="50" cy="50" r="46" stroke="currentColor" stroke-width="2"/>
+              <path d="M50 8 L58 50 L50 92 L42 50 Z" fill="currentColor"/>
+            </svg>
+            <p id="t-empty-explore">Search a place above to discover nearby tourist attractions.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="favorites-view" style="display:none;">
+      <div id="favorites-list"></div>
+    </div>
+  </main>
+
+  <footer id="t-footer">
+    Place &amp; attraction data © OpenStreetMap contributors (Nominatim &amp; Overpass API). Distances are approximate.
+  </footer>
+</div>
+
+
+/* =====================================================================
+   ATLAS & COMPASS — World Tourist Explorer
+   Data sources (free, no API key required):
+   - Geocoding: OpenStreetMap Nominatim
+   - Nearby attractions: OpenStreetMap Overpass API
+   ===================================================================== */
+
+/* ---------------- i18n ---------------- */
+<script src="script.js"></script>
+</body>
+</html>
